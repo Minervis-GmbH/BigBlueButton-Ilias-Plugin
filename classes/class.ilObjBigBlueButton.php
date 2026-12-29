@@ -31,6 +31,24 @@
 class ilObjBigBlueButton extends ilObjectPlugin
 {
     /**
+     * Fields the admin can hide: form field name => language key
+     * @var array<string, string>
+     */
+    public const CONFIGURABLE_FIELDS = [
+        'maxparticipants' => 'maxparticipants',
+        'presentationurl' => 'presentationurl',
+        'duration' => 'max_duration',
+        'dialnumber' => 'dialnumber',
+        'allow_download' => 'allow_download',
+        'guestchoose' => 'guestchoose',
+    ];
+
+    /**
+     * @var string[]
+     */
+    private array $hidden_fields = [];
+
+    /**
      * @var
      */
     private $objSession;
@@ -202,6 +220,7 @@ class ilObjBigBlueButton extends ilObjectPlugin
             $this->enableMaxConcurrentSession((bool) $record['sess_enable_max_concurrent']);
             $this->setMaxConcurrentSessions((int) $record['sess_max_concurrent']);
             $this->setMaxConcurrentSessionsMsg($record['sess_msg_concurrent'] ?? '');
+            $this->hidden_fields = explode(',', $record['hidden_fields'] ?? '');
         }
     }
 
@@ -687,6 +706,15 @@ class ilObjBigBlueButton extends ilObjectPlugin
     public function getMaxConcurrentSessionsMsg()
     {
         return $this->max_concurrent_sessions_msg;
+    }
+
+    /**
+     * @param string $field
+     * @return bool
+     */
+    public function isFieldHidden(string $field): bool
+    {
+        return in_array($field, $this->hidden_fields, true);
     }
 
 }

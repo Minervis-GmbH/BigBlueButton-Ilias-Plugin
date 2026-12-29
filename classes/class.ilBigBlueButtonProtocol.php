@@ -87,19 +87,19 @@ class ilBigBlueButtonProtocol
             ->setAutoStartRecording(false)
             ->setAllowStartStopRecording($record)
             ->setRecord($record)
-            ->setDuration($this->object->getMeetingDuration())
+            ->setDuration($this->object->isFieldHidden("duration") ? 0 : $this->object->getMeetingDuration())
             ;
 
         if (trim($welcomeString)) {
             $this->createMeetingParam->setWelcomeMessage($welcomeString);
         }
-        if ($object->getMaxParticipants()>0){
+        if (!$object->isFieldHidden("maxparticipants") && $object->getMaxParticipants()>0){
             $this->createMeetingParam->setMaxParticipants($object->getMaxParticipants());
         }
-        if( (bool)(strlen($pdf = $this->object->getPresentationUrl())) && $this->isPDFValid($pdf)) {
+        if( !$this->object->isFieldHidden("presentationurl") && (bool)(strlen($pdf = $this->object->getPresentationUrl())) && $this->isPDFValid($pdf)) {
             $this->createMeetingParam->addPresentation($pdf);
         }
-        if(trim($object->getDialNumber())){
+        if(!$object->isFieldHidden("dialnumber") && trim($object->getDialNumber())){
             $this->createMeetingParam->setDialNumber($object->getDialNumber());
             $this->createMeetingParam->setVoiceBridge($object->getAccessCode());//voicebridge
         }
@@ -238,7 +238,7 @@ class ilBigBlueButtonProtocol
         $available = array();
         foreach($this->meetings->getMeetings() as $meeting){
             $participants_count = $participants_count + $meeting->getParticipantCount();
-            $userlimit_exceeded =( $this->object->getMaxParticipants() > 0 && ($meeting->getMaxUsers() - $meeting->getParticipantCount() -1 <= 0));
+            $userlimit_exceeded =( !$this->object->isFieldHidden("maxparticipants") && $this->object->getMaxParticipants() > 0 && ($meeting->getMaxUsers() - $meeting->getParticipantCount() -1 <= 0));
                $available[$meeting->getMeetingId()] = [
 
                 'participants' => $meeting->getParticipantCount(),
