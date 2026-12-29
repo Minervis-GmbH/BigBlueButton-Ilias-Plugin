@@ -92,3 +92,5 @@ max_duration#:#Max. duration of the meeting
 guest_invite_info#:#You can invite guests using the following link:
 allow_download#:#Allow Download
 allow_download_info#:#For the download feature to work, an addon should be installed at the bbb-server. Please check the script at <a href="https://github.com/Minervis-GmbH/video-export">https://github.com/Minervis-GmbH/video-export</a>
+hidden_fields_info#:#Selected fields are hidden in the settings of all BBB objects. Values that are already saved are kept but not used.
+configurable_fields_header#:#Configurable fields in BBB objects

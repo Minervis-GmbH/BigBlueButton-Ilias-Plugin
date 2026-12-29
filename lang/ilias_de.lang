@@ -94,3 +94,5 @@ unpublish_link#:#Aufnahme privat machen
 max_duration#:#Maximale  Dauer der Sitzung
 allow_download#:#Herunterladen von Aufnahmen erlauben
 allow_download_info#:#Damit, das Dowload-Feature funktioniert muss ein Addon auf dem BBB-Server installiert werden. Für mehr infos: <a href="https://github.com/Minervis-GmbH/video-export">https://github.com/Minervis-GmbH/video-export</a>
+hidden_fields_info#:#Ausgewählte Felder werden in den Einstellungen aller BBB-Objekte ausgeblendet. Bereits gespeicherte Werte bleiben erhalten, werden aber nicht verwendet.
+configurable_fields_header#:#Konfigurierbare Felder in BBB-Objekten

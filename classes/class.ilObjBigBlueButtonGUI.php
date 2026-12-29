@@ -192,35 +192,49 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
         //dial number
         $ti_dial = new ilTextInputGUI($this->txt("dialnumber"), "dialnumber");
         //$ti_dial->setSize();
-        $this->form->addItem($ti_dial);
+        if (!$this->object->isFieldHidden("dialnumber")) {
+            $this->form->addItem($ti_dial);
+        }
 
         //access code
         $ti_access = new ilNonEditableValueGUI($this->txt("accesscode"));
         $ti_access->setValue($this->object->getAccessCode());
-        $this->form->addItem($ti_access);
+        if (!$this->object->isFieldHidden("dialnumber")) {
+            $this->form->addItem($ti_access);
+        }
 
         //duration
         $ni_duration = new ilNumberInputGUI($this->txt("max_duration"), "duration");
-        $this->form->addItem($ni_duration);
+        if (!$this->object->isFieldHidden("duration")) {
+            $this->form->addItem($ni_duration);
+        }
 
         //Guest Link allow
         $cb = new ilCheckboxInputGUI($this->txt("guestchoose"), "guestchoose");
-        $this->form->addItem($cb);
+        if (!$this->object->isFieldHidden("guestchoose")) {
+            $this->form->addItem($cb);
+        }
 
         //Participants
         $ni_participants=new ilNumberInputGUI($this->txt("maxparticipants"), "maxparticipants");
         $ni_participants->setInfo($this->txt("maxparticipants_info"));
-        $this->form->addItem($ni_participants);
+        if (!$this->object->isFieldHidden("maxparticipants")) {
+            $this->form->addItem($ni_participants);
+        }
 
         //Download allow
         $cb_download = new ilCheckboxInputGUI($this->txt("allow_download"), "allow_download");
         $cb_download->setInfo($this->txt("allow_download_info"));
-        $this->form->addItem($cb_download);
+        if (!$this->object->isFieldHidden("allow_download")) {
+            $this->form->addItem($cb_download);
+        }
 
         //PresentationUrl
         $ti = new ilTextInputGUI($this->txt("presentationurl"), "presentationurl");
         $ti->setInfo($this->txt("presentationurl_info"));
-        $this->form->addItem($ti);
+        if (!$this->object->isFieldHidden("presentationurl")) {
+            $this->form->addItem($ti);
+        }
 
 
 
@@ -262,12 +276,24 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
             $this->object->setDescription($this->form->getInput("desc"));
             $this->object->setWelcomeText($this->form->getInput("welcometext"));
             $this->object->setOnline($this->form->getInput("online"));
-            $this->object->setMeetingDuration($this->form->getInput("duration"));
-            $this->object->setMaxParticipants($this->form->getInput("maxparticipants"));
-            $this->object->setPresentationUrl($this->form->getInput("presentationurl"));
-            $this->object->setDialNumber($this->form->getInput("dialnumber"));
-            $this->object->setGuestLinkAllowed(($this->form->getInput("guestchoose")));
-            $this->object->setDownloadAllowed(($this->form->getInput("allow_download")));
+            if (!$this->object->isFieldHidden("duration")) {
+                $this->object->setMeetingDuration($this->form->getInput("duration"));
+            }
+            if (!$this->object->isFieldHidden("maxparticipants")) {
+                $this->object->setMaxParticipants($this->form->getInput("maxparticipants"));
+            }
+            if (!$this->object->isFieldHidden("presentationurl")) {
+                $this->object->setPresentationUrl($this->form->getInput("presentationurl"));
+            }
+            if (!$this->object->isFieldHidden("dialnumber")) {
+                $this->object->setDialNumber($this->form->getInput("dialnumber"));
+            }
+            if (!$this->object->isFieldHidden("guestchoose")) {
+                $this->object->setGuestLinkAllowed(($this->form->getInput("guestchoose")));
+            }
+            if (!$this->object->isFieldHidden("allow_download")) {
+                $this->object->setDownloadAllowed(($this->form->getInput("allow_download")));
+            }
 
             $this->object->update();
             $this->tpl->setOnScreenMessage(ilGlobalTemplateInterface::MESSAGE_TYPE_SUCCESS, $lng->txt("msg_obj_modified"), true);
@@ -335,7 +361,7 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
             $my_tpl->setVariable("endClassComment", $this->txt("end_class_comment"));
             
 
-            if ($this->object->isGuestGlabalAllowed() && $this->object->isGuestLinkAllowed()) {
+            if (!$this->object->isFieldHidden("guestchoose") && $this->object->isGuestGlabalAllowed() && $this->object->isGuestLinkAllowed()) {
                 $my_tpl->setCurrentBlock("guestlink_block");
                 $my_tpl->setVariable("GUEST_INVITE_INFO", $this->txt("guest_invite_info"));
                 $my_tpl->setVariable("GUEST_INVITE_URL", $BBBHelper->getInviteUrl());
@@ -416,7 +442,7 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
                                     true,
                                     "public/Customizing/global/plugins/Services/Repository/RepositoryObject/BigBlueButton");
                     $table_link_template->setVariable("URL",$format->url);
-                    if($format->type=="presentation" && $this->object->isDownloadAllowed() ){
+                    if($format->type=="presentation" && !$this->object->isFieldHidden("allow_download") && $this->object->isDownloadAllowed() ){
                         $node = '<a href="'.$BBBHelper->getVideoDownloadStreamUrl($format->url).'" download>' .$this->txt("DownloadText") . '</a>';
                         // $table_row_template->setVariable("DownloadLink", $BBBHelper->getVideoDownloadStreamUrl($format->url));
                         // $table_row_template->setVariable("DownloadText", $this->txt("DownloadText"));
@@ -433,7 +459,7 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
                 $isPublished = $recording->published->__toString() === 'true';
                 
                 if ($isPublished){
-                    if ($this->object->isDownloadAllowed()){
+                    if (!$this->object->isFieldHidden("allow_download") && $this->object->isDownloadAllowed()){
                         $actions[] = $DIC->ui()->factory()->button()->shy(
                             $this->txt("DownloadText"),
                             $BBBHelper->getVideoDownloadStreamUrl($format->url ?? '')

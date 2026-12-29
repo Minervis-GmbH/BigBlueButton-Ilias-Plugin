@@ -360,3 +360,16 @@ if (!$ilDB->tableColumnExists("rep_robj_xbbb_conf", "sess_msg_concurrent")
 	
 }
 ?>
+
+<#11>
+<?php
+
+if(!$ilDB->tableColumnExists('rep_robj_xbbb_conf', 'hidden_fields')) {
+	$ilDB->addTableColumn('rep_robj_xbbb_conf', 'hidden_fields', [
+		'type' => 'text',
+		'length' => 500,
+		'notnull' => false
+	]);
+}
+
+?>

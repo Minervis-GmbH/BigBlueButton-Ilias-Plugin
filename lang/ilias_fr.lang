@@ -85,3 +85,5 @@ max_duration#:#Durée maximum de la réunion
 guest_invite_info#:#Vous pouvez inviter des participants en utilisant le lien suivant :
 allow_download#:#Permettre le téléchargement
 allow_download_info#:#Pour permettre le téléchargement, une extension doit être ajoutée au serveur BigBlueButton. Lire les recommandations des projets <a href="https://github.com/Minervis-GmbH/video-export">https://github.com/Minervis-GmbH/video-export</a>
+hidden_fields_info#:#Les champs sélectionnés sont masqués dans les paramètres de tous les objets BBB. Les valeurs déjà enregistrées sont conservées, mais ne sont pas utilisées.
+configurable_fields_header#:#Champs configurables dans les objets BBB

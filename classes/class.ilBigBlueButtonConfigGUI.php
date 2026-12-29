@@ -71,7 +71,8 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
             'sess_enable_max_concurrent' => 0,
             'enable_userlimit' => 0,
             'sess_max_concurrent' => 0,
-            'sess_msg_concurrent' => ''
+            'sess_msg_concurrent' => '',
+            'hidden_fields' => ''
 
 
 
@@ -86,6 +87,7 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
             $values["enable_userlimit"] = $record["enable_userlimit"];
             $values["sess_max_concurrent"] = $record["sess_max_concurrent"];
             $values["sess_msg_concurrent"] = $record["sess_msg_concurrent"];
+            $values["hidden_fields"] = (string) $record["hidden_fields"];
         }
 
 
@@ -133,6 +135,18 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
         $choose_recording->setInfo($pl->txt("guest_global_choose_info"));
         $choose_recording->setChecked((int) $values['guest_global_choose']);
         $form->addItem($choose_recording);
+
+        $field_headers = new ilFormSectionHeaderGUI();
+        $field_headers->setTitle($pl->txt('configurable_fields_header'));
+        $field_headers->setInfo('<span class="help-block">' . $pl->txt("hidden_fields_info") . '</span>');
+        $form->addItem($field_headers);
+
+        $hidden_fields = explode(',', $values["hidden_fields"]);
+        foreach (ilObjBigBlueButton::CONFIGURABLE_FIELDS as $field => $lang_key) {
+            $hide_field = new ilCheckboxInputGUI($pl->txt($lang_key), "hide_" . $field);
+            $hide_field->setChecked(in_array($field, $hidden_fields, true));
+            $form->addItem($hide_field);
+        }
 
         //Session management
         $sess_header = new ilFormSectionHeaderGUI();
@@ -195,13 +209,20 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
             $enable_userlimit = (int) $form->getInput("enable_userlimit");
             $sess_max_concurrent = (int) $form->getInput("sess_max_concurrent");
             $sess_msg_concurrent = $form->getInput("sess_msg_concurrent");
+            $hidden_fields = [];
+            foreach (array_keys(ilObjBigBlueButton::CONFIGURABLE_FIELDS) as $field) {
+                if ($form->getInput("hide_" . $field)) {
+                    $hidden_fields[] = $field;
+                }
+            }
+            $hidden_fields = implode(',', $hidden_fields);
 
             // check if data exisits decide to update or insert
             $result = $ilDB->query("SELECT * FROM rep_robj_xbbb_conf");
             $num = $ilDB->numRows($result);
             if ($num == 0) {
                 $ilDB->manipulate("INSERT INTO rep_robj_xbbb_conf ".
-                "(id, svrpublicurl, svrsalt, choose_recording, guestglobalchoose, sess_enable_max_concurrent, enable_userlimit, sess_max_concurrent, sess_msg_concurrent ) VALUES (".
+                "(id, svrpublicurl, svrsalt, choose_recording, guestglobalchoose, sess_enable_max_concurrent, enable_userlimit, sess_max_concurrent, sess_msg_concurrent, hidden_fields ) VALUES (".
                 $ilDB->quote(1, "integer").",". // id
                 $ilDB->quote($setPublicURL, "text").",". //public url
                 $ilDB->quote($setSalt, "text").",". //salt
@@ -210,7 +231,8 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
                 $ilDB->quote($sess_enable_max_concurrent, "integer"). ", ".
                 $ilDB->quote($enable_userlimit, "integer"). ", ".
                 $ilDB->quote($sess_max_concurrent, "integer"). ", ".
-                $ilDB->quote($sess_msg_concurrent, "text"). 
+                $ilDB->quote($sess_msg_concurrent, "text"). ", ".
+                $ilDB->quote($hidden_fields, "text").
                 ")");
             } else {
                 $ilDB->manipulate(
@@ -222,7 +244,8 @@ class ilBigBlueButtonConfigGUI extends ilPluginConfigGUI
                 "sess_enable_max_concurrent = ". $ilDB->quote($sess_enable_max_concurrent, "integer"). ", ".
                 "enable_userlimit = ". $ilDB->quote($enable_userlimit, "integer"). ", ".
                 "sess_max_concurrent = ". $ilDB->quote($sess_max_concurrent, "integer"). ", ".
-                "sess_msg_concurrent = ". $ilDB->quote($sess_msg_concurrent, "text"). 
+                "sess_msg_concurrent = ". $ilDB->quote($sess_msg_concurrent, "text"). ", ".
+                "hidden_fields = ". $ilDB->quote($hidden_fields, "text").
                 " WHERE id = ".$ilDB->quote(1, "integer")
                 );
             }

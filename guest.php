@@ -341,7 +341,7 @@ class GuestLink
     private function validateInvitation()
     {
         switch( true ) {
-            case $this->pluginConfig->isGuestGlabalAllowed() && $this->pluginObject->isGuestLinkAllowed():
+            case !$this->pluginObject->isFieldHidden("guestchoose") && $this->pluginConfig->isGuestGlabalAllowed() && $this->pluginObject->isGuestLinkAllowed():
                 break;
             default:
                 $this->httpExit(403);
